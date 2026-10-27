@@ -4,3 +4,6 @@ docs/.vitepress/cache/
 *.local
 .DS_Store
 Thumbs.db
+
+# 本地给 AI 的工作说明：不进仓库、不发布（ship.mjs 会 git add -A，必须挡住）
+AGENTS.md
