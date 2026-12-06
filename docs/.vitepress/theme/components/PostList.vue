@@ -34,7 +34,8 @@ const visible = computed<Post[]>(() => {
 
 /** 标签落在哪一页：文章 → /tags，日记 → /diary/tags */
 function tagHref(post: Post, tag: string) {
-  return withBase(`${post.collection === 'diary' ? '/diary/tags' : '/tags'}#${encodeURIComponent(tag)}`)
+  // 日记页是目录式页面（tags/index.md），带斜杠才是规范地址，否则每次点击都吃一次 301
+  return withBase(`${post.collection === 'diary' ? '/diary/tags/' : '/tags'}#${encodeURIComponent(tag)}`)
 }
 
 /** 日记的占位标签「日记」不用显示，其它分类原样显示 */
