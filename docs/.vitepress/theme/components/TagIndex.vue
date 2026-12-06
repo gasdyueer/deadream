@@ -1,21 +1,34 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { withBase } from 'vitepress'
-import { data as groups } from '../tags.data'
+import { data as postGroups } from '../tags.data'
 
-const total = computed(() => groups.reduce((sum, group) => sum + group.posts.length, 0))
+/** 不传 groups 就用「文章」的标签；/diary/tags 传日记那份进来，走同一套版式 */
+const props = withDefaults(
+  defineProps<{
+    groups?: { tag: string; posts: { title: string; url: string; date: string }[] }[]
+    /** 标签锚点所在的页面，日记用 /diary/tags */
+    base?: string
+    /** 计数单位，日记页显示「篇日记」 */
+    unit?: string
+  }>(),
+  { groups: undefined, base: '/tags', unit: '篇文章' }
+)
+
+const list = computed(() => props.groups ?? postGroups)
+const total = computed(() => list.value.reduce((sum, group) => sum + group.posts.length, 0))
 </script>
 
 <template>
-  <p v-if="!groups.length" class="post-empty">还没有标签。</p>
+  <p v-if="!list.length" class="post-empty">还没有标签。</p>
   <template v-else>
-    <p class="tag-summary">{{ groups.length }} 个标签 · {{ total }} 篇文章</p>
+    <p class="tag-summary">{{ list.length }} 个标签 · {{ total }} {{ unit }}</p>
     <div class="tag-cloud">
-      <a v-for="group in groups" :key="group.tag" class="post-tag" :href="withBase(`/tags#${encodeURIComponent(group.tag)}`)">
+      <a v-for="group in list" :key="group.tag" class="post-tag" :href="withBase(`${base}#${encodeURIComponent(group.tag)}`)">
         #{{ group.tag }} <span class="tag-count">{{ group.posts.length }}</span>
       </a>
     </div>
-    <section v-for="group in groups" :key="group.tag" class="tag-section">
+    <section v-for="group in list" :key="group.tag" class="tag-section">
       <h2 :id="group.tag" class="tag-title">#{{ group.tag }}</h2>
       <ul class="post-list post-list-compact">
         <li v-for="post in group.posts" :key="post.url">

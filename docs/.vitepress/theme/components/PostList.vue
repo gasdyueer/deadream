@@ -32,6 +32,16 @@ const visible = computed<Post[]>(() => {
   return props.limit > 0 ? list.slice(0, props.limit) : list
 })
 
+/** 标签落在哪一页：文章 → /tags，日记 → /diary/tags */
+function tagHref(post: Post, tag: string) {
+  return withBase(`${post.collection === 'diary' ? '/diary/tags' : '/tags'}#${encodeURIComponent(tag)}`)
+}
+
+/** 日记的占位标签「日记」不用显示，其它分类原样显示 */
+function visibleTags(post: Post) {
+  return post.tags.filter((tag) => !(post.collection === 'diary' && tag === '日记'))
+}
+
 const groups = computed(() => {
   const buckets = new Map<string, Post[]>()
   for (const post of visible.value) {
@@ -61,13 +71,7 @@ const groups = computed(() => {
           <a class="post-link" :href="withBase(post.url)">{{ post.title }}</a>
           <span v-if="post.updated !== post.date" class="post-updated">更新 {{ post.updated }}</span>
           <span class="post-tags">
-            <a
-              v-for="tag in post.collection === 'diary' ? [] : post.tags"
-              :key="tag"
-              class="post-tag"
-              :href="withBase(`/tags#${encodeURIComponent(tag)}`)"
-              >#{{ tag }}</a
-            >
+            <a v-for="tag in visibleTags(post)" :key="tag" class="post-tag" :href="tagHref(post, tag)">#{{ tag }}</a>
           </span>
         </li>
       </ul>
@@ -82,9 +86,7 @@ const groups = computed(() => {
         <time v-if="!hideDate" :datetime="post.date">{{ post.date }}</time>
         <span v-if="post.updated !== post.date">· 更新 {{ post.updated }}</span>
         <span>· {{ post.minutes }} 分钟</span>
-        <template v-if="post.collection !== 'diary'">
-          <a v-for="tag in post.tags" :key="tag" class="post-tag" :href="withBase(`/tags#${encodeURIComponent(tag)}`)">#{{ tag }}</a>
-        </template>
+        <a v-for="tag in visibleTags(post)" :key="tag" class="post-tag" :href="tagHref(post, tag)">#{{ tag }}</a>
       </p>
     </li>
   </ul>

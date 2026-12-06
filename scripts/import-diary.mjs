@@ -9,6 +9,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
+import matter from 'gray-matter'
 import { DOCS_DIR } from '../docs/.vitepress/lib/posts.mjs'
 import { createImageStore, createStats, transformBody, walk } from './lib/import-note.mjs'
 import { shipImport } from './lib/ship-run.mjs'
@@ -74,6 +75,16 @@ const IMAGES_SRC = path.join(options.source, 'images')
 const OUT_DIR = path.resolve(DOCS_DIR, '..', options.out)
 const URL_PREFIX = `/${options.imageOut.replace(/^docs\/public\//, '').replace(/^public\//, '')}`
 const SKIP_FILES = ['record template.md']
+
+/** 已有输出文件里的自定义标签（去掉占位的「日记」），重导入时带回去。 */
+function previousTags(file) {
+  try {
+    const { data } = matter(readFileSync(file, 'utf8'))
+    return Array.isArray(data.tags) ? data.tags.map(String).filter((tag) => tag !== '日记') : []
+  } catch {
+    return []
+  }
+}
 
 /** 中文时段 + 小时 → 24 小时制。凌晨12点=00，中午12点=12，晚上11点=23。 */
 function to24Hour(period, hour) {
@@ -162,11 +173,15 @@ async function main() {
     usedSlugs.add(slug)
 
     const body = await transformBody(readFileSync(file, 'utf8'), { store, entryDir: path.dirname(file), stats })
+    // 重导入不能抹掉 scripts/tag-diary.mjs 打上的标签：已有输出文件里除「日记」外的标签原样带过来
+    const outPath = path.join(OUT_DIR, `${slug}.md`)
+    const keptTags = existsSync(outPath) ? previousTags(outPath) : []
+
     const document = [
       '---',
       `title: ${JSON.stringify(titleOf(parsed))}`,
       `date: ${parsed.date}`,
-      'tags: [日记]',
+      `tags: [${['日记', ...keptTags].join(', ')}]`,
       '---',
       '',
       body.replace(/^\s*\n/, '').replace(/\s+$/, ''),
@@ -175,7 +190,7 @@ async function main() {
 
     if (!options.dryRun) {
       mkdirSync(OUT_DIR, { recursive: true })
-      writeFileSync(path.join(OUT_DIR, `${slug}.md`), document, 'utf8')
+      writeFileSync(outPath, document, 'utf8')
     }
     entries++
   }

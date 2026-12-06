@@ -7,3 +7,6 @@ Thumbs.db
 
 # 本地给 AI 的工作说明：不进仓库、不发布（ship.mjs 会 git add -A，必须挡住）
 AGENTS.md
+.alma-snapshots
+# 本地临时工作目录（评测脚本、报告等）
+.alma/
