@@ -315,7 +315,10 @@ function loadEntries() {
       const raw = readFileSync(full, 'utf8')
       const { data, content } = matter(raw)
       const tags = Array.isArray(data.tags) ? data.tags.map(String) : []
-      const date = String(data.date ?? file.slice(0, 10)).slice(0, 10)
+      // gray-matter 把未加引号的 `date: 2025-03-04` 解析成 Date 对象，直接 String() 得到
+      // “Tue Mar 04 2025 …”，和 --from/--to 的 YYYY-MM-DD 比大小永远失真（等于过滤器失效），所以先归一化
+      const rawDate = data.date
+      const date = (rawDate instanceof Date && !Number.isNaN(rawDate.getTime()) ? rawDate.toISOString() : String(rawDate ?? file.slice(0, 10))).slice(0, 10)
       return { file, full, raw, date, tags, body: cleanBody(content) }
     })
 }

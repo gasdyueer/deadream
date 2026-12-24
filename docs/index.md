@@ -21,3 +21,9 @@ features:
 ## 最新文章
 
 <PostList :limit="5" />
+
+## 最近日记
+
+<PostList collection="diary" :limit="5" detailed hide-date />
+
+[查看全部日记 →](/diary/)
