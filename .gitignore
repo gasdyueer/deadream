@@ -10,3 +10,6 @@ AGENTS.md
 .alma-snapshots
 # 本地临时工作目录（评测脚本、报告等）
 .alma/
+
+# bun 在仓库目录里跑 alma CLI 时会顺手生成的锁文件（项目用 pnpm）
+bun.lock
