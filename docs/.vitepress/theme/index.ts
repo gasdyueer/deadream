@@ -5,6 +5,7 @@ import PostList from './components/PostList.vue'
 import PostMeta from './components/PostMeta.vue'
 import TagIndex from './components/TagIndex.vue'
 import DiaryTagIndex from './components/DiaryTagIndex.vue'
+import HomeColumns from './components/HomeColumns.vue'
 import './style.css'
 
 export default {
@@ -15,5 +16,6 @@ export default {
     app.component('PostMeta', PostMeta)
     app.component('TagIndex', TagIndex)
     app.component('DiaryTagIndex', DiaryTagIndex)
+    app.component('HomeColumns', HomeColumns)
   },
 } satisfies Theme

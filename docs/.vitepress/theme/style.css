@@ -173,3 +173,45 @@
   flex-wrap: wrap;
   gap: 0.35rem;
 }
+
+/* ---------- 首页双栏（左：最新文章 / 右：最近日记） ---------- */
+
+.vp-doc .home-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 3.5rem;
+  margin-top: 2rem;
+  align-items: start;
+}
+
+.vp-doc .home-column > h2:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+.vp-doc .home-more {
+  margin: 1rem 0 0;
+  font-size: 0.9rem;
+}
+
+.vp-doc .home-more a {
+  color: var(--vp-c-brand-1);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.vp-doc .home-more a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 960px) {
+  .vp-doc .home-columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .vp-doc .home-column + .home-column > h2:first-child {
+    margin-top: 2.5rem;
+  }
+}
